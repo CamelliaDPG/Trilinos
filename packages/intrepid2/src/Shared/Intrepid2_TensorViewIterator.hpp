@@ -111,7 +111,7 @@ namespace Intrepid2
         if (rank_combination_types[d] == TENSOR_CONTRACTION)
         {
           // check that view1 and view2 agree on the length of this dimension
-          INTREPID2_TEST_FOR_EXCEPTION_DEVICE_SAFE(view1.extent_int(d) != view2.extent_int(d), std::invalid_argument, "Contractions can only occur along ranks of equal length");
+          INTREPID2_TEST_FOR_EXCEPTION_DEVICE_SAFE(getFunctorExtent(view1,d) != getFunctorExtent(view2,d), std::invalid_argument, "Contractions can only occur along ranks of equal length");
           contracting = true;
         }
         else
@@ -121,12 +121,12 @@ namespace Intrepid2
             expected_rank++;
             if (rank_combination_types[d] == TENSOR_PRODUCT)
             {
-              INTREPID2_TEST_FOR_EXCEPTION_DEVICE_SAFE(tensor_view.extent_int(d) != view1.extent_int(d) * view2.extent_int(d), std::invalid_argument, "For TENSOR_PRODUCT rank combination, the tensor View must have length in that dimension equal to the product of the two component views in that dimension");
+              INTREPID2_TEST_FOR_EXCEPTION_DEVICE_SAFE(getFunctorExtent(tensor_view,d) != getFunctorExtent(view1,d) * getFunctorExtent(view2,d), std::invalid_argument, "For TENSOR_PRODUCT rank combination, the tensor View must have length in that dimension equal to the product of the two component views in that dimension");
             }
             else // matching
             {
-              INTREPID2_TEST_FOR_EXCEPTION_DEVICE_SAFE(view1.extent_int(d) != view2.extent_int(d), std::invalid_argument, "For DIMENSION_MATCH rank combination, all three views must have length equal to each other in that rank");
-              INTREPID2_TEST_FOR_EXCEPTION_DEVICE_SAFE(tensor_view.extent_int(d) != view1.extent_int(d), std::invalid_argument, "For DIMENSION_MATCH rank combination, all three views must have length equal to each other in that rank");
+              INTREPID2_TEST_FOR_EXCEPTION_DEVICE_SAFE(getFunctorExtent(view1,d) != getFunctorExtent(view2,d), std::invalid_argument, "For DIMENSION_MATCH rank combination, all three views must have length equal to each other in that rank");
+              INTREPID2_TEST_FOR_EXCEPTION_DEVICE_SAFE(getFunctorExtent(tensor_view,d) != getFunctorExtent(view1,d), std::invalid_argument, "For DIMENSION_MATCH rank combination, all three views must have length equal to each other in that rank");
             }
           }
           else

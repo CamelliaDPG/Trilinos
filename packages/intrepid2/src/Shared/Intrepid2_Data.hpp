@@ -135,10 +135,11 @@ public:
       return *reinterpret_cast<const T*>(&v);
     }
     
-    //! Returns the extent of the underlying view in the specified dimension.
+    //! Returns the extent of the underlying view in the specified dimension; returns 1 for dimensions at or beyond the rank of the underlying view.
     KOKKOS_INLINE_FUNCTION
     int getUnderlyingViewExtent(const int &dim) const
     {
+      if (dim >= dataRank_) return 1; // Kokkos::View::extent_int() requires dim < rank
       switch (dataRank_)
       {
         case 1: return get_fixed_view<View1>(underlyingView_).extent_int(dim);

@@ -811,6 +811,16 @@ namespace Intrepid2 {
   }
 
   /**
+    \brief \return functor.extent_int(d) if d is less than the rank of the functor; 1 otherwise.  (Kokkos::View::extent_int(d) may only be called with d less than the rank of the View.)
+  */
+  template<class Functor>
+  KOKKOS_INLINE_FUNCTION
+  int getFunctorExtent(const Functor &functor, const unsigned &d)
+  {
+    return (d < getFunctorRank(functor)) ? static_cast<int>(functor.extent_int(d)) : 1;
+  }
+
+  /**
    \brief Define layout that will allow us to wrap Sacado Scalar objects in Views without copying
    */
   template <typename ValueType>

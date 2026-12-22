@@ -532,24 +532,28 @@ struct OperatorTensorDecomposition
       {
         // d >= 2 have the interpretation of spatial dimensions (gradients, etc.)
         // we let the extents of the containers determine what we're doing here
-        if ((inputValues1.extent_int(d) == inputValues2.extent_int(d)) && (output.extent_int(d) == 1))
+        // (the containers may differ in rank; a container has extent 1 in dimensions beyond its rank)
+        const int extent1   = getFunctorExtent(inputValues1,d);
+        const int extent2   = getFunctorExtent(inputValues2,d);
+        const int extentOut = getFunctorExtent(output,d);
+        if ((extent1 == extent2) && (extentOut == 1))
         {
           rank_combinations_host[d] = TensorViewIteratorType::TENSOR_CONTRACTION;
         }
-        else if (((inputValues1.extent_int(d) == output.extent_int(d)) && (inputValues2.extent_int(d) == 1))
-                 || ((inputValues2.extent_int(d) == output.extent_int(d)) && (inputValues1.extent_int(d) == 1))
+        else if (((extent1 == extentOut) && (extent2 == 1))
+                 || ((extent2 == extentOut) && (extent1 == 1))
                  )
         {
           // this looks like multiplication of a vector by a scalar, resulting in a vector
           // this can be understood as a tensor product
           rank_combinations_host[d] = TensorViewIteratorType::TENSOR_PRODUCT;
         }
-        else if ((inputValues1.extent_int(d) == inputValues2.extent_int(d)) && (output.extent_int(d) == inputValues1.extent_int(d) * inputValues2.extent_int(d)))
+        else if ((extent1 == extent2) && (extentOut == extent1 * extent2))
         {
           // this is actually a generalization of the above case: a tensor product, something like a vector outer product
           rank_combinations_host[d] = TensorViewIteratorType::TENSOR_PRODUCT;
         }
-        else if ((inputValues1.extent_int(d) == inputValues2.extent_int(d)) && (output.extent_int(d) == inputValues1.extent_int(d)))
+        else if ((extent1 == extent2) && (extentOut == extent1))
         {
           // it's a bit weird (I'm not aware of the use case, in the present context), but we can handle this case by adopting DIMENSION_MATCH here
           // this is something like MATLAB's .* and .+ operators, which operate entry-wise
@@ -557,9 +561,9 @@ struct OperatorTensorDecomposition
         }
         else
         {
-          std::cout << "inputValues1.extent_int(" << d << ") = " << inputValues1.extent_int(d) << std::endl;
-          std::cout << "inputValues2.extent_int(" << d << ") = " << inputValues2.extent_int(d) << std::endl;
-          std::cout << "output.extent_int("       << d << ") = " << output.extent_int(d) << std::endl;
+          std::cout << "inputValues1.extent_int(" << d << ") = " << extent1 << std::endl;
+          std::cout << "inputValues2.extent_int(" << d << ") = " << extent2 << std::endl;
+          std::cout << "output.extent_int("       << d << ") = " << extentOut << std::endl;
           INTREPID2_TEST_FOR_EXCEPTION(true, std::invalid_argument, "unable to find an interpretation for this combination of views");
         }
       }
